@@ -1,0 +1,20 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: user-etl-job
+spec:
+  # Cron schedule: every 5 minutes
+  # Change as needed, e.g. "0 * * * *" for hourly.
+  schedule: "*/5 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: etl-processor
+            # IMPORTANT: The image name is simple because it will be built locally
+            image: user-etl-pipeline:latest
+            # Tell Kubernetes to never try to pull the image from a remote registry
+            imagePullPolicy: IfNotPresent
+          # This ensures the pod is deleted after it finishes, keeping things clean
+          restartPolicy: OnFailure

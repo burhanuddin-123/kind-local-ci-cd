@@ -1,0 +1,32 @@
+name: Local ETL Pipeline CI/CD
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    # Runs on a self-hosted runner on your own machine, which has Docker, kind and kubectl.
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Build Docker Image Locally
+        run: |
+          docker build -t user-etl-pipeline:latest .
+        # This command builds the image and makes it available in your local Docker Desktop
+
+       # kind nodes cannot see local Docker images until they are loaded in.
+      - name: Load Docker Image into Kind Cluster
+        run: |
+          kind load docker-image user-etl-pipeline:latest
+        # This command makes the image visible to your Kubernetes nodes
+        
+      - name: Deploy to Local Kubernetes
+        run: |
+          kubectl apply -f kubernetes/etl-cronjob.yaml
+        # Since the runner is on your machine, it already has access to kubectl
+        # and is configured for your docker-desktop cluster.
